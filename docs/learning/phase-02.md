@@ -2,7 +2,7 @@
 
 ## 1. Outcome and status
 
-Blocked at the evidence gate. The native Django/DRF backend and React/Vite/TypeScript/Tailwind frontend run against two synthetic PostgreSQL databases. The Docker and NGINX definitions and GitHub Actions workflow are present. The phase requires a private GitHub repository, a hosted failure check and an isolated staging deployment. No authorized repository or staging target was supplied, and Docker is unavailable on this Windows host.
+Blocked at the hosted evidence gate. The Django/DRF backend and React/Vite/TypeScript/Tailwind frontend ran against two synthetic PostgreSQL databases, both natively and in the local Docker/NGINX stack. The GitHub Actions workflow is present. The phase requires a private GitHub repository, a hosted failure check and an isolated staging deployment. No authorized repository or staging target was supplied.
 
 ## 2. Before → After
 
@@ -38,7 +38,9 @@ Readiness measures a service’s ability to handle requests that require depende
 | `npm run build` | Type-check and production bundle succeed | Vite built 28 modules | PASS |
 | `Invoke-RestMethod http://127.0.0.1:4173/api/v1/health/ready` and `Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4173/` | Built HTML and readiness on the same origin | Preview returned bundled HTML and ready JSON | PASS · local |
 | Playwright Core with installed headless Chrome on the local preview | English and Tamil contexts independently show readiness | English desktop and 375 px Tamil sessions passed. Tamil set the document language while English stayed selected in the other context | PASS · local |
-| Docker Compose, hosted CI failure gate and isolated staging | Container build, required check prevents merge on red, stage smoke passes | Docker executable unavailable. No authorized private remote, branch protection evidence or staging target | NOT RUN |
+| `git clone --no-local` followed by native backend tests and `npm ci && npm run build` | A fresh checkout can test and build locally | Clean checkout of `1ad850a` passed both backend tests and built from the npm lockfile. Backend reused the verified local virtual environment | PASS · local |
+| WSL Docker Compose 2.32.4 · `docker compose up --build --detach`, NGINX curl smoke and `docker compose exec -T -e PYTHONPATH=/app backend python -m unittest discover -s /tmp/erp-tests -v` | Build both images from locks, route UI and readiness through NGINX, pass real DB integration tests | Both images built from the clean checkout plus build-context ignore files. Both HTTP checks succeeded after startup retry. Both containerized tests passed. The synthetic stack was stopped afterward | PASS · local |
+| Hosted CI failure gate and isolated staging | Required check prevents merge on red, stage smoke passes | No authorized private remote, branch protection evidence or staging target | NOT RUN |
 | Migrations and rollback | Migration and compatible rollback evidence as applicable | No domain migration or staged release in this phase | NOT RUN |
 
 No domain module writes were introduced. Native verification used a disposable loopback PostgreSQL cluster with synthetic empty databases. Docker defines separate services and credentials. Stage and browser preview are separate evidence.
