@@ -12,7 +12,7 @@ django.setup()
 class HealthTests(TestCase):
     def test_postgresql_readiness(self):
         response = Client().get("/api/v1/health/ready")
-        self.assertEqual(response.status_code, 418)
+        self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ready"})
 
     def test_database_failure_does_not_stop_liveness(self):
