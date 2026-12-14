@@ -2,7 +2,7 @@
 
 ## 1. Outcome and status
 
-Blocked at the hosted evidence gate. The Django/DRF backend and React/Vite/TypeScript/Tailwind frontend ran against two synthetic PostgreSQL databases, both natively and in the local Docker/NGINX stack. The GitHub Actions workflow is present. The phase requires a private GitHub repository, a hosted failure check and an isolated staging deployment. No authorized repository or staging target was supplied.
+Phase 02 foundation verified. The user authorized a public GitHub repository. GitHub Actions builds images and tests the exact artifacts on a separate runner with a fresh synthetic stack. The staging stack lives for the smoke job. Persistent staging hosting remains unconfigured.
 
 ## 2. Before → After
 
@@ -40,7 +40,8 @@ Readiness measures a service’s ability to handle requests that require depende
 | Playwright Core with installed headless Chrome on the local preview | English and Tamil contexts independently show readiness | English desktop and 375 px Tamil sessions passed. Tamil set the document language while English stayed selected in the other context | PASS · local |
 | `git clone --no-local` followed by native backend tests and `npm ci && npm run build` | A fresh checkout can test and build locally | Clean checkout of `1ad850a` passed both backend tests and built from the npm lockfile. Backend reused the verified local virtual environment | PASS · local |
 | WSL Docker Compose 2.32.4 · `docker compose up --build --detach`, NGINX curl smoke and `docker compose exec -T -e PYTHONPATH=/app backend python -m unittest discover -s /tmp/erp-tests -v` | Build both images from locks, route UI and readiness through NGINX, pass real DB integration tests | Both images built from the clean checkout plus build-context ignore files. Both HTTP checks succeeded after startup retry. Both containerized tests passed. The synthetic stack was stopped afterward | PASS · local |
-| Hosted CI failure gate and isolated staging | Required check prevents merge on red, stage smoke passes | No authorized private remote, branch protection evidence or staging target | NOT RUN |
+| [Hosted build and isolated staging](https://github.com/SANJAYRAM-DS/school-erp/actions/runs/49364973358) | Both jobs pass using the same images | Image build, transfer, PostgreSQL tests and NGINX smoke passed | PASS |
+| [Deliberate failure run](https://github.com/SANJAYRAM-DS/school-erp/actions/runs/49365118883) and [verification PR](https://github.com/SANJAYRAM-DS/school-erp/pull/1) | Wrong assertion fails and required check blocks merge | Staging job failed and GitHub reported merge state blocked. Correct assertion restored in 4c78305 | PASS · gate proof |
 | Migrations and rollback | Migration and compatible rollback evidence as applicable | No domain migration or staged release in this phase | NOT RUN |
 
 No domain module writes were introduced. Native verification used a disposable loopback PostgreSQL cluster with synthetic empty databases. Docker defines separate services and credentials. Stage and browser preview are separate evidence.
@@ -57,4 +58,4 @@ Predict which handler can respond successfully if the control database is down.
 
 ## 8. Checkpoint
 
-See [CURRENT.md](CURRENT.md). Once container and hosted evidence is available, finish Phase 02 before entering Phase 03 access and isolation.
+See [CURRENT.md](CURRENT.md). Phase 03 starts access and isolation with M21-01.

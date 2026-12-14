@@ -33,7 +33,7 @@ git diff --cached --check
 git status
 ```
 
-Inspect the staged diff. Exclude identifying files and secrets even if they do not match these patterns. Set your Git name and email if necessary. Then run `git commit -m "Record single-school ERP scope and build plan"`. Keep the remote private.
+Inspect the staged diff. Exclude identifying files and secrets even if they do not match these patterns. Set your Git name and email if necessary. Then run `git commit -m "Record single-school ERP scope and build plan"`. The project owner authorized a public source repository. Keep school data and operational credentials outside it.
 
 ## Repository structure to add in Phase 02
 
