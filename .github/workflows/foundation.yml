@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  foundation:
+  build:
+    name: Build foundation images
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -18,8 +19,34 @@ jobs:
       ERP_CONTROL_DB_PASSWORD: ci-control-only
     steps:
       - uses: actions/checkout@v4
-      - name: Build the single-origin stack
-        run: docker compose up --build --detach
+      - name: Build from locked dependencies
+        run: docker compose build
+      - name: Package the exact images
+        run: docker save school-erp-backend school-erp-web | gzip > foundation-images.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foundation-images
+          path: foundation-images.tar.gz
+          retention-days: 3
+
+  staging:
+    name: Isolated staging smoke
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ERP_SECRET_KEY: ci-synthetic-only
+      ERP_SCHOOL_DB_PASSWORD: ci-school-only
+      ERP_CONTROL_DB_PASSWORD: ci-control-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-images
+      - name: Start the built images with synthetic data
+        run: |
+          docker load --input foundation-images.tar.gz
+          docker compose up --no-build --detach
       - name: Check Django and PostgreSQL behaviour
         run: |
           curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8080/api/v1/health/ready
