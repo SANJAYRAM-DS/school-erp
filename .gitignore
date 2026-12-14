@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+node_modules/
+dist/
+coverage/
+*.pem
+*.key
+*.log
+*.sql
+*.dump
+*.xlsx
+uploads/
+backups/
+private/
