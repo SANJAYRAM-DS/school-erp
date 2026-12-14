@@ -140,7 +140,7 @@ The flow key M05-01 identifies requirement REQ-M05-01 and tests TC-M05-01-A and 
 | --- | --- | --- |
 | 00 | Product boundary, workflow reconciliation and local Git baseline | Complete. [Phase 00 evidence](learning/phase-00.md) |
 | 01 | First administrator setup, permitted sign-in, suspended access and permission denial design | Complete. [Phase 01 design evidence](learning/phase-01.md) |
-| 02 | Clean checkout, blocked failed check, readiness and working staging | Local foundation verified. Blocked on hosted CI and staging evidence. [Phase 02 evidence](learning/phase-02.md) |
+| 02 | Clean checkout, blocked failed check, readiness and working staging | Complete with hosted ephemeral synthetic staging and a verified required check. [Phase 02 evidence](learning/phase-02.md) |
 | 11 | Full school-day rehearsal with failed send and recovery | Pending |
 | 15 | Full regression, security, load, backup restore, school acceptance | Pending |
 | 16 | Final import reconciliation, release authority and smoke evidence | Pending |
