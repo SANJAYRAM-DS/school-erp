@@ -1,12 +1,12 @@
 # Current checkpoint
 
-- Phase 00 · COMPLETE · 2026-12-14 (Asia/Kolkata).
-- Authorized scope · Confirm product scope, reconcile the queue, record the first internal demonstration and establish local Git history.
-- Completed · Scope reconciliation, exclusions review, first demo target, unknowns register and local planning baseline.
-- Workflow state · Phase 00 owns zero feature workflows. All 70 are Planned and zero are verified. See [progress](../05-progress.md).
-- Workspace · `E:\erp\docs`, local branch `main`. Initial commit titled “Record single-school ERP scope and build plan” contains this checkpoint.
-- Last verified change · The active queue matches the roadmap in sequence and the module specifications by ID. Git baseline includes the planning pack and ignore rules.
-- Evidence · 18 phase headings, 17 module files and register entries, 70 unique progress IDs, 70 matching spec headings and 10 legacy-only IDs. See [Phase 00 evidence](phase-00.md).
-- Outstanding · School and approving contacts, commercial terms, operating costs, capacity and policy reviews remain open. Runtime verification is pending its authorized phases.
-- Next safe action · Wait for explicit authorization to design the first slice.
-- Expected command · `NEXT 01`
+- Phase 02 · BLOCKED · 2026-12-15 (Asia/Kolkata).
+- Authorized scope · Continue phases in roadmap order without routine NEXT messages. Complete the deployable foundation before Phase 03. External publishing and production actions still require authorization.
+- Completed · [Phase 01 design](phase-01.md), native Django/DRF and PostgreSQL health probes, bilingual frontend shell, dependency locks, and container/CI definitions.
+- Workflow state · Phase 02 owns zero feature workflows. All 70 remain Planned. See [progress](../05-progress.md).
+- Workspace · `E:\erp\docs`, branch `main`.
+- Last verified change · Real PostgreSQL readiness and recovery, production frontend build, and same-origin native preview.
+- Evidence · Django check passed. Two backend tests passed after a deliberate local readiness assertion failure. Independent English and Tamil Chrome contexts passed. [Phase 02 evidence](phase-02.md) distinguishes local from hosted checks.
+- Outstanding · Docker and clean-checkout Compose proof, authorized private GitHub repository and required check evidence, and an authorized isolated staging target. Real operator assignments, invitation and recovery policy, MFA, commercial terms and capacity remain open.
+- Next safe action · Verify the remaining Phase 02 evidence when the missing environment and authorization are available.
+- Expected command · `RESUME 02` after providing an authorized private repository and isolated staging target with a Docker-capable runner.

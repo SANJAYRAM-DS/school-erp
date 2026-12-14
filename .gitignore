@@ -15,3 +15,4 @@ coverage/
 uploads/
 backups/
 private/
+.npm-cache/

@@ -1,0 +1,42 @@
+services:
+  school-db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: erp_school
+      POSTGRES_USER: erp_school
+      POSTGRES_PASSWORD: ${ERP_SCHOOL_DB_PASSWORD:?Set ERP_SCHOOL_DB_PASSWORD}
+    volumes:
+      - school-data:/var/lib/postgresql
+  control-db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: erp_control
+      POSTGRES_USER: erp_control
+      POSTGRES_PASSWORD: ${ERP_CONTROL_DB_PASSWORD:?Set ERP_CONTROL_DB_PASSWORD}
+    volumes:
+      - control-data:/var/lib/postgresql
+  backend:
+    build: ./backend
+    environment:
+      ERP_SECRET_KEY: ${ERP_SECRET_KEY:?Set ERP_SECRET_KEY}
+      ERP_SCHOOL_DB_NAME: erp_school
+      ERP_SCHOOL_DB_USER: erp_school
+      ERP_SCHOOL_DB_PASSWORD: ${ERP_SCHOOL_DB_PASSWORD}
+      ERP_SCHOOL_DB_HOST: school-db
+      ERP_CONTROL_DB_NAME: erp_control
+      ERP_CONTROL_DB_USER: erp_control
+      ERP_CONTROL_DB_PASSWORD: ${ERP_CONTROL_DB_PASSWORD}
+      ERP_CONTROL_DB_HOST: control-db
+    depends_on:
+      - school-db
+      - control-db
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  school-data:
+  control-data:

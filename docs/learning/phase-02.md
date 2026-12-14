@@ -1,0 +1,58 @@
+# Phase 02 · Deployable foundation
+
+## 1. Outcome and status
+
+Blocked at the evidence gate. The native Django/DRF backend and React/Vite/TypeScript/Tailwind frontend run against two synthetic PostgreSQL databases. The Docker and NGINX definitions and GitHub Actions workflow are present. The phase requires a private GitHub repository, a hosted failure check and an isolated staging deployment. No authorized repository or staging target was supplied, and Docker is unavailable on this Windows host.
+
+## 2. Before → After
+
+| Before | After | Impact |
+| --- | --- | --- |
+| Design only | HTTP liveness and readiness probes | Operators can distinguish a running app process from verified database connectivity |
+| No browser application | English/Tamil status page with retry | Developer can demonstrate ready and unavailable UI states |
+| No reproducible build configuration | Python and npm lockfiles, Dockerfiles, Compose and CI definition | Build and smoke commands are defined. Hosted execution is pending |
+
+## 3. Files to open
+
+1. [Health views](../../backend/erp/views.py) · `live` and `ready`.
+2. [Health integration tests](../../backend/tests/test_health.py) · `HealthTests` exercises both PostgreSQL connections.
+3. [Browser shell](../../frontend/src/main.tsx) · `ServiceStatus` reads same-origin readiness and switches language.
+4. [Compose stack](../../compose.yml) · Two separate PostgreSQL services and one loopback NGINX entry point.
+5. [Foundation workflow](../../.github/workflows/foundation.yml) · Builds and checks the synthetic stack.
+
+## 4. How it works
+
+The browser calls `/api/v1/health/ready` on its current origin. Vite proxies the path during native development, and the Docker stack defines an equivalent NGINX route. Django checks both database aliases with `SELECT 1`. A database error returns a generic 503 and keeps details outside the response. Liveness remains database-independent.
+
+## 5. Why this approach
+
+Readiness measures a service’s ability to handle requests that require dependencies. Liveness measures whether the process can respond. A single process-only check is simpler, but would report success while database-backed requests fail. Keeping separate checks lets an operator observe the outage without interpreting it as a crashed application. This foundation checks connectivity. Application schema verification belongs with the first migration.
+
+## 6. Proof and gaps
+
+| Check | Expected | Observed | Result |
+| --- | --- | --- | --- |
+| `python -m django check --settings=erp.settings` | Valid configuration | Zero issues | PASS |
+| `python -m unittest tests.test_health.HealthTests.test_postgresql_readiness` with control DB port `1` | Positive readiness assertion fails | One failure, 503 versus expected 200 | FAIL · deliberate |
+| `python -m unittest discover -s tests -v` with restored configuration | Both DBs ready, failure of either leaves liveness at 200, readiness returns 503 and then recovers | Two methods passed on PostgreSQL 18.4. Both database failure subcases passed | PASS |
+| `npm run build` | Type-check and production bundle succeed | Vite built 28 modules | PASS |
+| `Invoke-RestMethod http://127.0.0.1:4173/api/v1/health/ready` and `Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4173/` | Built HTML and readiness on the same origin | Preview returned bundled HTML and ready JSON | PASS · local |
+| Playwright Core with installed headless Chrome on the local preview | English and Tamil contexts independently show readiness | English desktop and 375 px Tamil sessions passed. Tamil set the document language while English stayed selected in the other context | PASS · local |
+| Docker Compose, hosted CI failure gate and isolated staging | Container build, required check prevents merge on red, stage smoke passes | Docker executable unavailable. No authorized private remote, branch protection evidence or staging target | NOT RUN |
+| Migrations and rollback | Migration and compatible rollback evidence as applicable | No domain migration or staged release in this phase | NOT RUN |
+
+No domain module writes were introduced. Native verification used a disposable loopback PostgreSQL cluster with synthetic empty databases. Docker defines separate services and credentials. Stage and browser preview are separate evidence.
+
+## 7. Try it yourself
+
+From the repository root, compare the probe handlers.
+
+```powershell
+Select-String -Path backend/erp/views.py -Pattern 'def live|def ready|SELECT 1|status=503'
+```
+
+Predict which handler can respond successfully if the control database is down.
+
+## 8. Checkpoint
+
+See [CURRENT.md](CURRENT.md). Once container and hosted evidence is available, finish Phase 02 before entering Phase 03 access and isolation.

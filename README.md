@@ -1,6 +1,6 @@
 # ATG Techz · School ERP
 
-Planning baseline for one independent installation. Read [Start here](START-HERE.md) first. All work is proposed. No running server, test implementation, production record or customer approval is included.
+School ERP for one independent installation. Read [Start here](START-HERE.md) and the [current checkpoint](docs/learning/CURRENT.md) for the implemented scope and verification status.
 
 ## First commit
 
@@ -46,8 +46,37 @@ Inspect the staged diff. Exclude identifying files and secrets even if they do n
 | .github/workflows | Checks, build and release workflows | Demonstrate a deliberate test failure blocking a merge |
 | docs | Decision history and operating guides | Links lead to the current scope and workflow |
 
-## Replace this section with tested commands
+## Run the foundation locally
 
-Pin runtime versions and lockfiles. Record every required environment variable name with fake values only. Document how to start the local database, run migrations, load disposable fixtures, start both services, check readiness, run each test suite, build static files and stop local services. Add worker setup when enabled. Demonstrate every command from a second clean checkout before treating it as onboarding guidance.
+The versioned Python lock is `backend/requirements.txt`. The frontend uses `frontend/package-lock.json`. [Phase 02 evidence](docs/learning/phase-02.md) records which commands have been verified.
+
+With Docker Compose available, copy `.env.example` to `.env` and replace the placeholder values with local-only credentials. Then run these commands from the repository root. The compose profile is for synthetic local use and binds the web port to loopback.
+
+```powershell
+docker compose up --build -d
+Invoke-RestMethod http://127.0.0.1:8080/api/v1/health/live
+Invoke-RestMethod http://127.0.0.1:8080/api/v1/health/ready
+docker compose down
+```
+
+For native development, install Python 3.12, Node.js and PostgreSQL. Create two empty development databases and set `ERP_SECRET_KEY` plus `ERP_SCHOOL_DB_NAME`, `ERP_SCHOOL_DB_USER`, `ERP_SCHOOL_DB_PASSWORD`, `ERP_CONTROL_DB_NAME`, `ERP_CONTROL_DB_USER` and `ERP_CONTROL_DB_PASSWORD`. Each DB also accepts its own `_HOST` and `_PORT` override, defaulting to `127.0.0.1:5432`. Run the backend and frontend in separate terminals from the repository root.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+Set-Location backend
+..\.venv\Scripts\python.exe -m django check --settings=erp.settings
+..\.venv\Scripts\python.exe -m unittest discover -s tests -v
+..\.venv\Scripts\python.exe -m django runserver 127.0.0.1:8000 --settings=erp.settings
+```
+
+```powershell
+Set-Location frontend
+npm ci
+npm run build
+npm run dev
+```
+
+The frontend proxies `/api/` to the backend. Open the Vite URL and switch between English and Tamil. Stop native servers with Ctrl+C. Phase 02 has no domain schema migrations or fixture import steps.
 
 When changing behaviour, update the module, rule, contract and test mapping in the same branch. Use [the progress record](docs/05-progress.md) for handoff between sessions. Never claim an external review for a solo self-review.
